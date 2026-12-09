@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>НСО Финуниверситета</title>
+<meta name="claude:search" content="Сайт научного студенческого общества (НСО) Санкт-Петербургского филиала Финансового университета. Есть календарь мероприятий с записью через Telegram, требования к научным статьям и журналам ВАК, список преподавателей с поиском, контакты руководителей, достижения и доска объявлений. Похож на сайт студенческого клуба.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: sticky tab bar, one view at a time, hero on the home view that states what NSO is and gives three actions. */
+:root{
+  --bg:#F1F4F1; --surface:#FFFFFF; --ink:#14211F; --muted:#56655F; --line:#D5DDD7;
+  --accent:#0C6A62; --accent-ink:#FFFFFF; --warm:#B8691A; --warm-bg:#F7E9D4; --soft:#E2EEEA;
+  --f-display:"Unbounded","Onest",system-ui,sans-serif; --f-body:"Onest",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1615; --surface:#162220; --ink:#E7EFEB; --muted:#9DB0A9; --line:#2A3B38;
+  --accent:#4FC2B6; --accent-ink:#0A1514; --warm:#E3A55C; --warm-bg:#3A2A14; --soft:#1B2E2B; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1615; --surface:#162220; --ink:#E7EFEB; --muted:#9DB0A9; --line:#2A3B38;
+  --accent:#4FC2B6; --accent-ink:#0A1514; --warm:#E3A55C; --warm-bg:#3A2A14; --soft:#1B2E2B; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-body);padding-block:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent)}
+h1,h2,h3{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+h2{font-size:1.5rem;font-weight:700}
+h3{font-size:1.05rem;font-weight:500}
+p{margin:0}
+.muted{color:var(--muted)}
+:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:16px;min-height:56px}
+.brand{font-family:var(--f-display);font-weight:700;font-size:1.1rem;letter-spacing:.02em;white-space:nowrap}
+.brand small{font-family:var(--f-body);font-weight:400;color:var(--muted);font-size:.75rem;margin-left:6px}
+nav{display:flex;gap:4px;overflow-x:auto;min-width:0;scrollbar-width:none;flex:1}
+nav::-webkit-scrollbar{display:none}
+nav button{font:500 .92rem var(--f-body);background:none;border:0;color:var(--muted);padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+nav button:hover{background:var(--soft);color:var(--ink)}
+nav button[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
+.themebtn{border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;padding:6px 10px;font:500 .8rem var(--f-body);cursor:pointer}
+
+main{padding-block:32px 64px}
+.view{display:none}
+.view.on{display:block}
+.stack{display:flex;flex-direction:column;gap:28px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:start}
+.hero h1{font-size:clamp(2.2rem,6vw,3.6rem);font-weight:700;letter-spacing:-.01em}
+.hero .lead{font-size:1.1rem;margin-top:16px;max-width:52ch}
+.eyebrow{font:500 .75rem var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--warm);margin-bottom:12px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 .95rem var(--f-body);text-decoration:none;padding:11px 18px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.btn.ghost{background:none;color:var(--accent)}
+.btn.small{padding:8px 14px;font-size:.88rem}
+.facts{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.fact{display:flex;gap:14px;align-items:baseline}
+.fact b{font:700 1.9rem var(--f-display);color:var(--accent);min-width:2.2ch}
+.fact span{color:var(--muted);font-size:.92rem}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}
+.panel h3{margin-bottom:8px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px;margin-bottom:14px}
+.tag{display:inline-block;font:500 .72rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:6px;background:var(--soft);color:var(--accent)}
+.tag.ex{background:var(--warm-bg);color:var(--warm)}
+ul.plain{margin:0;padding-left:1.1em;display:flex;flex-direction:column;gap:6px}
+
+/* steps */
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+ol.steps li:last-child{border-bottom:0}
+ol.steps li::before{content:counter(s);font:700 1.2rem var(--f-display);color:var(--accent);width:36px;height:36px;border-radius:50%;background:var(--soft);display:grid;place-items:center}
+ol.steps b{display:block;margin-bottom:2px}
+
+/* calendar */
+.cal{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px;align-items:start}
+.cal-box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-nav strong{font:500 1rem var(--f-display)}
+.cal-nav button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;width:34px;height:34px;cursor:pointer;font-size:1rem}
+.dow,.days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.dow span{font:500 .7rem var(--f-mono);color:var(--muted);padding:4px 0}
+.day{aspect-ratio:1;border:0;background:none;color:var(--ink);border-radius:8px;font:500 .9rem var(--f-mono);cursor:pointer;position:relative}
+.day.out{opacity:.3}
+.day.today{outline:1px solid var(--muted)}
+.day.has{background:var(--soft);color:var(--accent);font-weight:700}
+.day.has::after{content:"";position:absolute;bottom:5px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--warm)}
+.day.sel{background:var(--accent);color:var(--accent-ink)}
+.evlist{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ev{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px}
+.ev-date{text-align:center;border-right:1px solid var(--line);padding-right:12px}
+.ev-date b{display:block;font:700 2rem/1 var(--f-display);color:var(--accent)}
+.ev-date span{font:500 .75rem var(--f-mono);text-transform:uppercase;color:var(--muted)}
+.ev-meta{font:500 .82rem var(--f-mono);color:var(--muted);margin:6px 0 10px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.ev-foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.reset{font:500 .85rem var(--f-body);background:none;border:0;color:var(--accent);cursor:pointer;text-decoration:underline;padding:0}
+
+/* sub tabs */
+.subtabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:20px}
+.subtabs button,.chip{font:500 .9rem var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:8px 14px;border-radius:999px;cursor:pointer}
+.subtabs button[aria-selected="true"],.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sub{display:none}.sub.on{display:block}
+input[type=search],input[type=text]{font:inherit;width:100%;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.toolbar{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.person{display:flex;flex-direction:column;gap:6px}
+.person .role{color:var(--muted);font-size:.9rem}
+.person .topics{font-size:.9rem}
+.person a.lnk{font-size:.88rem}
+.doclist{display:flex;flex-direction:column}
+.doclist a{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.doclist a:last-child{border-bottom:0}
+.doclist a span:last-child{color:var(--accent);font:500 .75rem var(--f-mono);white-space:nowrap}
+.doclist a:hover span:first-child{text-decoration:underline}
+.copy{font:500 .8rem var(--f-mono);background:var(--soft);color:var(--ink);border:0;border-radius:6px;padding:4px 8px;cursor:pointer}
+
+/* contacts */
+.contact{display:flex;flex-direction:column;gap:8px}
+.contact .name{font:500 1.1rem var(--f-display)}
+.contact .role{color:var(--warm);font:500 .78rem var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
+.rowline{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* board */
+.post header{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px;flex-wrap:wrap}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+details:last-child{border-bottom:0}
+summary{cursor:pointer;font-weight:600}
+details p{margin-top:8px;color:var(--muted)}
+footer{border-top:1px solid var(--line);padding-block:24px;color:var(--muted);font-size:.88rem}
+
+@media (max-width:760px){
+  .hero,.cal{grid-template-columns:minmax(0,1fr)}
+  .brand small{display:none}
+  .ev{grid-template-columns:minmax(0,1fr)}
+  .ev-date{border-right:0;border-bottom:1px solid var(--line);padding:0 0 10px;text-align:left;display:flex;gap:10px;align-items:baseline}
+}
+@media (prefers-reduced-motion:no-preference){.view.on{animation:in .25s ease-out}@keyframes in{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}}
+body{margin:0}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <div class="brand">НСО<small>Финуниверситет · СПб</small></div>
+    <nav id="nav" aria-label="Разделы"></nav>
+    <button class="themebtn" id="themebtn" type="button" aria-label="Сменить тему">Тема</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ГЛАВНАЯ -->
+<section class="view" id="v-home">
+  <div class="stack">
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Научное студенческое общество</div>
+        <h1>Наука начинается со студентов</h1>
+        <p class="lead">НСО объединяет студентов Санкт-Петербургского филиала Финансового университета, которые занимаются исследованиями, пишут статьи и выступают на конференциях. Приходите с идеей или с темой, которую хочется раскрыть.</p>
+        <div class="actions">
+          <a class="btn" id="tgmain" href="#" target="_blank" rel="noopener">Наш Telegram</a>
+          <a class="btn ghost" id="vkmain" href="#" target="_blank" rel="noopener">ВКонтакте</a>
+          <button class="btn ghost" type="button" data-go="events">Календарь мероприятий</button>
+        </div>
+      </div>
+      <div class="facts" id="facts"></div>
+    </div>
+
+    <div>
+      <div class="sec-head"><h2>Чем мы занимаемся</h2></div>
+      <div class="grid" id="tasks"></div>
+    </div>
+
+    <div class="panel" id="reportbox">
+      <div class="sec-head"><h2>Отчётность команды</h2><span class="tag">для участников</span></div>
+      <p class="muted" style="max-width:62ch">Участники НСО отчитываются о проделанной работе через Google-форму. Форма откроется в новой вкладке.</p>
+      <div class="actions"><a class="btn" id="formbtn" href="#" target="_blank" rel="noopener">Открыть форму отчёта</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- МЕРОПРИЯТИЯ -->
+<section class="view" id="v-events">
+  <div class="stack">
+    <div>
+      <div class="sec-head"><h2>Календарь мероприятий</h2><span class="muted" id="calhint">Выберите день или смотрите весь список</span></div>
+      <div class="cal">
+        <div class="cal-box">
+          <div class="cal-nav"><button type="button" id="prev" aria-label="Предыдущий месяц">‹</button><strong id="mlabel"></strong><button type="button" id="next" aria-label="Следующий месяц">›</button></div>
+          <div class="dow" id="dow"></div>
+          <div class="days" id="days"></div>
+          <p style="margin-top:12px"><button class="reset" type="button" id="showall">Показать все мероприятия</button></p>
+        </div>
+        <div class="evlist" id="evlist"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="sec-head"><h2>Как провести своё мероприятие</h2><span class="tag">пошагово</span></div>
+      <ol class="steps" id="steps"></ol>
+      <p class="muted" style="margin-top:12px;font-size:.9rem">Порядок собран по практике студенческих организаций вузов России. Точные правила площадок и согласований уточняйте у руководителей НСО и в отделе по внеучебной работе филиала.</p>
+    </div>
+  </div>
+</section>
+
+<!-- НАУКА -->
+<section class="view" id="v-science">
+  <div class="sec-head"><h2>Научные статьи</h2></div>
+  <div class="subtabs" role="tablist" id="subtabs">
+    <button role="tab" aria-selected="true" data-sub="uni">Требования университета</button>
+    <button role="tab" aria-selected="false" data-sub="vak">ВАК и РИНЦ</button>
+    <button role="tab" aria-selected="false" data-sub="prof">Преподаватели</button>
+  </div>
+
+  <div class="sub on" id="s-uni"><div class="stack">
+    <div class="panel"><h3>Документы филиала и университета</h3><div class="doclist" id="docs"></div></div>
+    <div class="grid">
+      <div class="panel"><h3>Куда обращаться</h3><p class="muted">По конференциям и сборникам пишите на почту филиала. Остальное через руководителей НСО на вкладке «Контакты».</p>
+        <p style="margin-top:10px"><span class="muted">Почта конференций:</span> <b id="confmail"></b> <button class="copy" type="button" data-copy="conference.spb@fa.ru">Копировать</button></p></div>
+      <div class="panel"><h3>Антиплагиат</h3><p class="muted">Университет проверяет курсовые и выпускные работы на заимствования по отдельному приказу. Для статей заранее проверьте текст и уточните порог оригинальности у научного руководителя.</p></div>
+    </div>
+    <div class="panel"><div class="sec-head"><h3>Темы НИРС на 2025–2026 год</h3><a href="https://www.fa.ru/spb/science/science-stud/" target="_blank" rel="noopener">Полный список на сайте филиала</a></div>
+      <ul class="plain" id="nirs"></ul></div>
+  </div></div>
+
+  <div class="sub" id="s-vak"><div class="stack">
+    <div class="grid">
+      <div class="panel"><h3>Что такое Перечень ВАК</h3><p class="muted">Список рецензируемых научных изданий, в которых публикуют основные результаты исследований. Журналы разделены по категориям К1, К2 и К3, К1 считается высшей. Категорию и научные специальности журнала проверяйте на сайте ВАК.</p>
+        <p style="margin-top:10px"><a href="https://vak.minobrnauki.gov.ru/" target="_blank" rel="noopener">Сайт ВАК</a></p></div>
+      <div class="panel"><h3>Белый список</h3><p class="muted">Отдельный рейтинг журналов с уровнями от 1 до 4. Он не совпадает с категориями ВАК: один и тот же журнал может быть К1 и иметь 3–4 уровень. Для грантов и отчётов смотрите, какой рейтинг требуют.</p></div>
+      <div class="panel"><h3>РИНЦ и eLibrary</h3><p class="muted">РИНЦ индексирует российские публикации на eLibrary. «Ядро РИНЦ» выделяет самые цитируемые издания. По вопросам eLibrary обращайтесь к руководителям НСО.</p>
+        <p style="margin-top:10px"><a href="https://elibrary.ru/" target="_blank" rel="noopener">eLibrary.ru</a></p></div>
+    </div>
+    <div class="panel"><h3>Как выбрать журнал для первой статьи</h3>
+      <ol class="steps" id="vaksteps"></ol></div>
+  </div></div>
+
+  <div class="sub" id="s-prof">
+    <div class="toolbar">
+      <input type="search" id="psearch" placeholder="Поиск по фамилии или теме" aria-label="Поиск преподавателя">
+      <div class="chips" id="pchips"></div>
+    </div>
+    <p class="muted" style="margin-bottom:14px;font-size:.92rem" id="pnote"></p>
+    <div class="grid" id="plist"></div>
+  </div>
+</section>
+
+<!-- КОНТАКТЫ -->
+<section class="view" id="v-contacts">
+  <div class="stack">
+    <div><div class="sec-head"><h2>Контакты</h2></div>
+      <p class="muted" style="max-width:60ch">Пишите по любым вопросам: статьи, конференции, eLibrary, запись и свои идеи для мероприятий.</p></div>
+    <div class="grid" id="people"></div>
+    <div class="panel"><h3>Где нас ещё найти</h3><div class="rowline" id="soclinks" style="margin-top:8px"></div></div>
+  </div>
+</section>
+
+<!-- ДОСКА -->
+<section class="view" id="v-board">
+  <div class="stack">
+    <div class="sec-head"><h2>Доска объявлений</h2><span class="muted">Ищу соавтора, тему или команду</span></div>
+    <div class="grid" id="posts"></div>
+    <p class="muted" style="font-size:.92rem">Хотите разместить объявление? Напишите руководителям на вкладке «Контакты». Объявления с пометкой «Пример» показывают, как всё будет выглядеть.</p>
+    <div class="panel"><div class="sec-head"><h2>Частые вопросы</h2></div><div id="faq"></div></div>
+  </div>
+</section>
+
+</main>
+
+<footer><div class="wrap">Научное студенческое общество Санкт-Петербургского филиала Финансового университета при Правительстве РФ. Сайт ведут студенты, информация с официального сайта филиала fa.ru/spb.</div></footer>
+
+<script>
+/* ============ ДАННЫЕ САЙТА: всё, что можно менять, лежит здесь ============ */
+const DATA = {
+  links: {
+    telegram: "https://t.me/nso_finuniversitet",
+    vk: "https://vk.com/nso_magazine",
+    form: "https://docs.google.com/forms/d/14NXz4jgccZ_oab5u6ILlsjPfkJhcMj1zW-0Q8MLkzcs/viewform",
+    site: "https://www.fa.ru/spb/students/studorg/nso/",
+    confMail: "conference.spb@fa.ru"
+  },
+  people: [
+    { key:"danya", name:"Тропников Даниил Дмитриевич", role:"Председатель НСО", tg:"danyat19", help:"Идеи мероприятий, вступление в НСО, общие вопросы клуба." },
+    { key:"nikita", name:"Серов Никита Николаевич", role:"Заместитель Председателя НСО", tg:"nikita_workk", help:"Статьи, eLibrary, запись на мероприятия, вопросы по сайту." }
+  ],
+  facts: [
+    { n:"7", t:"научных мероприятий организовало НСО за 2025 год" },
+    { n:"7", t:"публикаций членов НСО в журналах ВАК" },
+    { n:"5", t:"публикаций членов НСО в ядре РИНЦ" }
+  ],
+  tasks: [
+    { t:"Научные конференции", d:"Организуем и помогаем участвовать в университетских, межвузовских, всероссийских и международных конференциях." },
+    { t:"Публикации", d:"Помогаем студентам опубликовать результаты исследований, в том числе в изданиях из Scopus и Web of Science." },
+    { t:"Научные кружки и группы", d:"Поддерживаем исследовательские группы и кружки на кафедрах филиала." },
+    { t:"Информирование", d:"Рассказываем о конкурсах научных проектов, конференциях и стажировках внутри филиала и за его пределами." },
+    { t:"Сотрудничество с другими вузами", d:"Изучаем опыт НСО других вузов и берём лучшие практики." },
+    { t:"Работа с преподавателями", d:"Подключаем студентов к научным школам и научным коллективам филиала." }
+  ],
+  events: [
+    { id:"e1", date:"2026-12-18", time:"17:00", title:"Как написать первую научную статью", place:"Съезжинская, 15-17 (аудитория уточняется)", desc:"Разбор структуры статьи: тема, гипотеза, литература, выводы. Разберём ошибки новичков на реальных примерах.", org:"nikita", spots:30, example:true },
+    { id:"e2", date:"2027-01-22", time:"16:00", title:"Куда подавать: журналы ВАК и РИНЦ", place:"Онлайн, ссылка придёт после записи", desc:"Как проверить журнал по специальности, чем отличаются категории К1–К3 и что такое ядро РИНЦ.", org:"danya", spots:50, example:true },
+    { id:"e3", date:"2027-02-12", time:"15:00", title:"Студенческая конференция: приём тезисов", place:"Съезжинская, 15-17", desc:"Знакомство с форматом, требования к тезисам, ответы на вопросы организаторов.", org:"danya", spots:40, example:true }
+  ],
+  eventSteps: [
+    ["Придумайте идею и сформулируйте её в двух предложениях","Тема, формат (лекция, мастер-класс, круглый стол, конференция), для кого и что получат участники."],
+    ["Придите к Даниилу или Никите","Расскажите идею в Telegram или лично. Вместе решим, подходит ли она НСО и нужна ли помощь."],
+    ["Соберите «паспорт мероприятия»","Цель, сроки и тайминг, ответственные, список критических задач. Для небольшого события хватает одной страницы."],
+    ["Распределите роли","Большая команда не нужна. Нужны ответственный за площадку, за анонс, за регистрацию и за ведущего."],
+    ["Забронируйте площадку заранее","Аудитории и залы бронируют заранее, в том числе под репетицию. Практика вузов: от недели до двух месяцев в зависимости от масштаба, обычно хватает 3–4 недель."],
+    ["Согласуйте мероприятие с филиалом","Через руководителей НСО. Если приедут гости, нужны пропуска и, возможно, приглашения: предупредите заранее."],
+    ["Сделайте анонс и откройте запись","Мы добавим событие в календарь на этом сайте и в Telegram-канал. Участники записываются через кнопку на карточке."],
+    ["Проведите и отчитайтесь","После события заполните форму отчётности и сообщите, были ли проблемы с площадкой или техникой."]
+  ],
+  docs: [
+    ["Положение об НСО","https://www.fa.ru/upload/constructor/3cd/ym3k0ssufzhx3hfw8j4siah14nmee6zc.pdf"],
+    ["План работы НСО на 2025/2026 учебный год","https://www.fa.ru/upload/constructor/0e6/ji6zrgszyariu6rcpuenhw3gldyj7dod/Programma-razvitiya-NSO-na-25_26.pdf"],
+    ["Отчёт о выполнении плана научной деятельности филиала за 2025 год","https://www.fa.ru/upload/constructor/79e/m20ob3s1suawwoekywrw6o4ky0x63guc/nso-otchet-2024_2025.pdf"],
+    ["Положение о научно-исследовательской работе студентов (приказ № 0786/о)","https://www.fa.ru/upload/constructor/6fc/0gfar4zylidfg5kxud5rifa7otlaw1yg/Prikaz-po-osnovnoy-deyatelnosti-_-0786_o-ot-06.04.2018-ob-utverzhdenii-Polozheniya-o-nauchno_issledovate-_1475617v1_.pdf"],
+    ["Приказ об антиплагиате (№ 2343/о)","https://www.fa.ru/upload/medialibrary/c53/9nksyy5y0uzlg3ob1h6vshdadg0c7o8s/Prikaz_2343_o_ot_16.10.2023-antiplagiat.pdf"],
+    ["Страница НСО на сайте филиала","https://www.fa.ru/spb/students/studorg/nso/"]
+  ],
+  nirs: [
+    "Цифровой рубль как инструмент формирования ценностей социально-ориентированного поведения молодежи",
+    "Влияние командного взаимодействия на изменения ценностей человека",
+    "Геймификация общественно полезного труда: синтез теории «притягательного труда» Ш. Фурье и механизмов смарт-контрактов",
+    "Смарт-контракты как инструмент преодоления прокрастинации в молодежной среде",
+    "Идентификация рисков имитации социально полезной деятельности ради цифровых преференций"
+  ],
+  vakSteps: [
+    ["Определите научную специальность","Спросите у научного руководителя, к какой специальности относится тема."],
+    ["Найдите журнал в Перечне ВАК","Проверьте, что журнал включён в Перечень именно по вашей специальности, и посмотрите его категорию."],
+    ["Прочитайте требования журнала","Объём, оформление, язык, сроки рассмотрения и стоимость, если она есть. Всё это указано на сайте журнала."],
+    ["Проверьте текст на заимствования","Сделайте это до отправки, чтобы не получить отказ по оригинальности."],
+    ["Покажите статью руководителю","Научный руководитель обычно соавтор и помогает с рецензией и ответами редакции."],
+    ["Следите за индексацией","После выхода проверьте статью на eLibrary. Если нужна помощь, напишите Никите."]
+  ],
+  depts: {
+    ef:{ name:"Экономика и финансы", url:"https://www.fa.ru/spb/fil/sp/ec-fin/" },
+    mn:{ name:"Менеджмент", url:"https://www.fa.ru/spb/fil/sp/men/" },
+    bi:{ name:"Бизнес-информатика", url:"https://www.fa.ru/spb/fil/sp/bi/" },
+    lg:{ name:"Межкультурные коммуникации и общегуманитарные науки", short:"МКиОН", url:"https://www.fa.ru/spb/fil/sp/lang/" },
+    in:{ name:"Инновации и финансы общественного сектора", short:"Инновации и финансы", url:"https://www.fa.ru/spb/fil/sp/in/" }
+  },
+  /* topics: сюда добавляем темы, по которым можно писать с преподавателем, например topics:["цифровой рубль","бюджетный процесс"] */
+  profs: [
+    {n:"Буняк Василий Леонидович",r:"Заведующий кафедрой",d:"ef",s:"bunyak-vasiliy-leonidovich",topics:[]},
+    {n:"Ачба Любовь Викторовна",r:"Профессор",d:"ef",s:"achba-lyubov-viktorovna",topics:[]},
+    {n:"Василенко Светлана Александровна",r:"Доцент",d:"ef",s:"vasilenko-svetlana-aleksandrovna",topics:[]},
+    {n:"Волкова Лидия Витальевна",r:"Доцент",d:"ef",s:"volkova-lidiya-vitalevna",topics:[]},
+    {n:"Волкова Эльвира Сергеевна",r:"Доцент",d:"mn",s:"volkova-elvira-sergeevna_1",topics:[]},
+    {n:"Воронкова Ольга Юрьевна",r:"Профессор",d:"mn",s:"voronkova-olga-yurevna",topics:[]},
+    {n:"Давлятшина Юлия Александровна",r:"Доцент",d:"mn",s:"davlyatshina-yuliya-aleksandrovna",topics:[]},
+    {n:"Колесникова Виктория Юрьевна",r:"Старший преподаватель",d:"mn",s:"kolesnikova-viktoriya-yurevna",topics:[]},
+    {n:"Лоскутова Майя Алексеевна",r:"Доцент",d:"mn",s:"loskutova-mayya-alekseevna",topics:[]},
+    {n:"Махотаева Марина Юрьевна",r:"Профессор",d:"mn",s:"makhotaeva-marina-yurevna_1",topics:[]},
+    {n:"Адлер Сергей Исакович",r:"Доцент",d:"bi",s:"adler-sergey-isakovich",topics:[]},
+    {n:"Аполлонов Евгений Анатольевич",r:"Старший преподаватель",d:"bi",s:"apollonov-evgeniy-anatolevich",topics:[]},
+    {n:"Бакулин Владислав Юрьевич",r:"Доцент",d:"bi",s:"bakulin-vladislav-yurevich",topics:[]},
+    {n:"Гармашов Александр Валентинович",r:"Доцент",d:"bi",s:"garmashov-aleksandr-valentinovich",topics:[]},
+    {n:"Иванова Ирина Петровна",r:"Преподаватель",d:"bi",s:"ivanova-irina-petrovna",topics:[]},
+    {n:"Калиновский Андрей Валентинович",r:"Доцент",d:"bi",s:"kalinovskiy-andrey-valentinovich",topics:[]},
+    {n:"Креер Михаил Яковлевич",r:"Заведующий кафедрой",d:"lg",s:"kreer-mikhail-yakovlevich",topics:[]},
+    {n:"Асадов Бабек Рашид оглы",r:"Доцент",d:"lg",s:"asadov-babek-rashid-ogly",topics:[]},
+    {n:"Ахтименко Юлия Николаевна",r:"Преподаватель",d:"lg",s:"akhtimenko-yuliya-nikolaevna",topics:[]},
+    {n:"Бурова Анна Юрьевна",r:"Доцент",d:"lg",s:"burova-anna-yurevna",topics:[]},
+    {n:"Жилинко Елена Николаевна",r:"Преподаватель",d:"lg",s:"zhilinko-elena-nikolaevna",topics:[]},
+    {n:"Жук Дарья Анатольевна",r:"Старший преподаватель",d:"lg",s:"zhuk-darya-anatolevna",topics:[]},
+    {n:"Карева Ирина Альбертовна",r:"Преподаватель",d:"lg",s:"kareva-irina-albertovna",topics:[]},
+    {n:"Лубоятников Александр Андреевич",r:"Заведующий кафедрой",d:"in",s:"luboyatnikov-aleksandr-andreevich",topics:[]},
+    {n:"Вассель Татьяна Арнольдовна",r:"Доцент",d:"in",s:"vassel-tatyana-arnoldovna",topics:[]},
+    {n:"Димиржиева Галина Владимировна",r:"Доцент",d:"in",s:"dimirzhieva-galina-vladimirovna",topics:[]},
+    {n:"Дырдина Алла Сергеевна",r:"Преподаватель",d:"in",s:"dyrdina-alla-sergeevna",topics:[]},
+    {n:"Иванова Юлия Владимировна",r:"Преподаватель",d:"in",s:"ivanova-yuliya-vladimirovna_2",topics:[]}
+  ],
+  posts: [
+    { who:"Пример", title:"Ищу соавтора по теме цифрового рубля", text:"Второй курс, экономика. Хочу написать статью для студенческой конференции, нужен напарник для сбора данных.", contact:"", example:true },
+    { who:"Пример", title:"Нужен рецензент для тезисов", text:"Готовы тезисы по менеджменту, хочу, чтобы кто-то прочитал их до подачи.", contact:"", example:true }
+  ],
+  faq: [
+    ["Как вступить в НСО?","Напишите Даниилу или Никите в Telegram и коротко расскажите, чем хотите заниматься."],
+    ["Нужно ли иметь готовую тему?","Нет. Можно прийти без темы: подскажем направления и познакомим с преподавателями."],
+    ["Можно ли публиковаться, если я на первом курсе?","Можно. Начните со студенческой конференции или сборника тезисов, потом переходите к статьям."],
+    ["Что такое форма отчётности?","Google-форма на главной странице. Участники заполняют её о проделанной работе."]
+  ]
+};
+
+/* ============ утилиты ============ */
+const $ = (s, r=document) => r.querySelector(s);
+const el = (tag, attrs={}, html="") => { const e=document.createElement(tag); for(const k in attrs){ if(k==="class") e.className=attrs[k]; else e.setAttribute(k,attrs[k]); } e.innerHTML=html; return e; };
+const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const person = k => DATA.people.find(p=>p.key===k);
+const MONTHS=["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+const MON_S=["янв","фев","мар","апр","мая","июн","июл","авг","сен","окт","ноя","дек"];
+const pad = n => String(n).padStart(2,"0");
+const ymd = (y,m,d) => `${y}-${pad(m+1)}-${pad(d)}`;
+
+/* ============ навигация ============ */
+const VIEWS=[["home","Главная"],["events","Мероприятия"],["science","Научные статьи"],["contacts","Контакты"],["board","Доска и FAQ"]];
+const nav=$("#nav");
+VIEWS.forEach(([id,label])=>{ const b=el("button",{type:"button","data-view":id},label); nav.appendChild(b); });
+function show(id){
+  if(!VIEWS.some(v=>v[0]===id)) id="home";
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on", v.id==="v-"+id));
+  nav.querySelectorAll("button").forEach(b=>{ if(b.dataset.view===id) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current"); });
+  window.scrollTo(0,0);
+}
+function go(id){ if(location.hash==="#"+id) show(id); else location.hash=id; }
+nav.addEventListener("click",e=>{ const b=e.target.closest("button"); if(b) go(b.dataset.view); });
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-go]"); if(b) go(b.dataset.go); });
+window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
+
+/* ============ тема ============ */
+$("#themebtn").addEventListener("click",()=>{
+  const r=document.documentElement; const cur=r.getAttribute("data-theme");
+  const sysDark=matchMedia("(prefers-color-scheme: dark)").matches;
+  const isDark = cur ? cur==="dark" : sysDark;
+  r.setAttribute("data-theme", isDark?"light":"dark");
+});
+
+/* ============ копирование ============ */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-copy]"); if(!b) return;
+  const txt=b.dataset.copy;
+  const done=()=>{ const o=b.textContent; b.textContent="Скопировано"; setTimeout(()=>b.textContent=o,1400); };
+  try{ navigator.clipboard.writeText(txt).then(done,()=>{ prompt0(b,txt); }); }catch(_){ prompt0(b,txt); }
+});
+function prompt0(b,txt){ const r=document.createRange(); const prev=b.previousElementSibling; if(prev){ r.selectNodeContents(prev); const s=getSelection(); s.removeAllRanges(); s.addRange(r);} }
+
+/* ============ главная ============ */
+$("#tgmain").href=DATA.links.telegram; $("#vkmain").href=DATA.links.vk; $("#formbtn").href=DATA.links.form;
+$("#facts").innerHTML = DATA.facts.map(f=>`<div class="fact"><b>${esc(f.n)}</b><span>${esc(f.t)}</span></div>`).join("")
+  + `<p class="muted" style="font-size:.8rem">По данным официальной страницы НСО на сайте филиала.</p>`;
+$("#tasks").innerHTML = DATA.tasks.map(t=>`<div class="panel"><h3>${esc(t.t)}</h3><p class="muted">${esc(t.d)}</p></div>`).join("");
+
+/* ============ календарь ============ */
+const today=new Date(); let cy=today.getFullYear(), cm=today.getMonth(), sel=null;
+const upcoming = DATA.events.map(e=>e.date).sort()[0];
+if(upcoming){ const [y,m]=upcoming.split("-").map(Number); if(ymd(y,m-1,1)>ymd(cy,cm,1)){ cy=y; cm=m-1; } }
+$("#dow").innerHTML=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(d=>`<span>${d}</span>`).join("");
+function renderCal(){
+  $("#mlabel").textContent=`${MONTHS[cm]} ${cy}`;
+  const first=new Date(cy,cm,1); const lead=(first.getDay()+6)%7; const dim=new Date(cy,cm+1,0).getDate(); const prevDim=new Date(cy,cm,0).getDate();
+  const evDates=new Set(DATA.events.map(e=>e.date)); const t=ymd(today.getFullYear(),today.getMonth(),today.getDate());
+  let h="";
+  for(let i=lead;i>0;i--) h+=`<button class="day out" disabled>${prevDim-i+1}</button>`;
+  for(let d=1;d<=dim;d++){ const k=ymd(cy,cm,d); h+=`<button type="button" class="day${evDates.has(k)?" has":""}${k===t?" today":""}${k===sel?" sel":""}" data-d="${k}" ${evDates.has(k)?"":"disabled"}>${d}</button>`; }
+  const tail=(7-((lead+dim)%7))%7; for(let i=1;i<=tail;i++) h+=`<button class="day out" disabled>${i}</button>`;
+  $("#days").innerHTML=h;
+}
+function renderEvents(){
+  let list=DATA.events.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  if(sel) list=list.filter(e=>e.date===sel);
+  $("#calhint").textContent = sel ? "Показан один день" : "Выберите день или смотрите весь список";
+  if(!list.length){ $("#evlist").innerHTML=`<div class="panel muted">Пока нет мероприятий. Они появятся здесь после анонса.</div>`; return; }
+  $("#evlist").innerHTML=list.map(e=>{
+    const [y,m,d]=e.date.split("-").map(Number); const o=person(e.org);
+    const msg=`Здравствуйте! Хочу записаться на мероприятие «${e.title}» (${pad(d)}.${pad(m)}.${y}, ${e.time}).`;
+    const link=`https://t.me/${o.tg}?text=${encodeURIComponent(msg)}`;
+    return `<article class="ev"><div class="ev-date"><b>${d}</b><span>${MON_S[m-1]} ${y}</span></div><div>
+      <h3>${esc(e.title)} ${e.example?'<span class="tag ex">Пример</span>':''}</h3>
+      <div class="ev-meta"><span>${esc(e.time)}</span><span>${esc(e.place)}</span>${e.spots?`<span>мест: ${e.spots}</span>`:""}</div>
+      <p class="muted">${esc(e.desc)}</p>
+      <div class="ev-foot"><a class="btn small" href="${link}" target="_blank" rel="noopener">Записаться в Telegram</a><span class="muted" style="font-size:.85rem">Откроется чат с ${esc(o.name.split(" ")[1])} ${esc(o.name.split(" ")[0][0])}.</span></div>
+    </div></article>`; }).join("");
+}
+$("#days").addEventListener("click",e=>{ const b=e.target.closest("[data-d]"); if(!b) return; sel = sel===b.dataset.d ? null : b.dataset.d; renderCal(); renderEvents(); });
+$("#prev").addEventListener("click",()=>{ cm--; if(cm<0){cm=11;cy--;} renderCal(); });
+$("#next").addEventListener("click",()=>{ cm++; if(cm>11){cm=0;cy++;} renderCal(); });
+$("#showall").addEventListener("click",()=>{ sel=null; renderCal(); renderEvents(); });
+renderCal(); renderEvents();
+$("#steps").innerHTML=DATA.eventSteps.map(s=>`<li><div><b>${esc(s[0])}</b><span class="muted">${esc(s[1])}</span></div></li>`).join("");
+
+/* ============ наука ============ */
+document.querySelectorAll("#subtabs button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#subtabs button").forEach(x=>x.setAttribute("aria-selected",x===b?"true":"false"));
+  document.querySelectorAll(".sub").forEach(s=>s.classList.toggle("on",s.id==="s-"+b.dataset.sub));
+}));
+$("#docs").innerHTML=DATA.docs.map(d=>`<a href="${d[1]}" target="_blank" rel="noopener"><span>${esc(d[0])}</span><span>открыть</span></a>`).join("");
+$("#confmail").textContent=DATA.links.confMail;
+$("#nirs").innerHTML=DATA.nirs.map(t=>`<li>${esc(t)}</li>`).join("");
+$("#vaksteps").innerHTML=DATA.vakSteps.map(s=>`<li><div><b>${esc(s[0])}</b><span class="muted">${esc(s[1])}</span></div></li>`).join("");
+
+let dept="all", q="";
+const chips=$("#pchips");
+chips.innerHTML=`<button class="chip" type="button" data-dep="all" aria-pressed="true">Все кафедры</button>`+Object.entries(DATA.depts).map(([k,v])=>`<button class="chip" type="button" data-dep="${k}" aria-pressed="false">${esc(v.short||v.name)}</button>`).join("");
+chips.addEventListener("click",e=>{ const b=e.target.closest("[data-dep]"); if(!b) return; dept=b.dataset.dep; chips.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b?"true":"false")); renderProfs(); });
+$("#psearch").addEventListener("input",e=>{ q=e.target.value.trim().toLowerCase(); renderProfs(); });
+function renderProfs(){
+  const list=DATA.profs.filter(p=>(dept==="all"||p.d===dept)&&(!q||p.n.toLowerCase().includes(q)||p.topics.join(" ").toLowerCase().includes(q)));
+  const withTopics=DATA.profs.filter(p=>p.topics.length).length;
+  $("#pnote").textContent=`Показано ${list.length} из ${DATA.profs.length}. Список собран с сайта кафедр филиала и может быть неполным. ${withTopics?"":"Темы для научной работы появятся здесь, пока уточняйте их у руководителей НСО."}`;
+  $("#plist").innerHTML=list.length?list.map(p=>`<article class="panel person"><h3>${esc(p.n)}</h3><div class="role">${esc(p.r)} · ${esc(DATA.depts[p.d].short||DATA.depts[p.d].name)}</div>
+    <div class="topics">${p.topics.length?p.topics.map(t=>`<span class="tag">${esc(t)}</span>`).join(" "):'<span class="muted">Темы уточняются</span>'}</div>
+    <a class="lnk" href="https://www.fa.ru/university/employee/${p.s}" target="_blank" rel="noopener">Страница преподавателя и публикации</a></article>`).join(""):`<div class="panel muted">Никого не нашли. Попробуйте другой запрос.</div>`;
+}
+renderProfs();
+
+/* ============ контакты ============ */
+$("#people").innerHTML=DATA.people.map(p=>`<article class="panel contact"><div class="role">${esc(p.role)}</div><div class="name">${esc(p.name)}</div><p class="muted">${esc(p.help)}</p>
+  <div class="rowline"><a class="btn small" href="https://t.me/${p.tg}" target="_blank" rel="noopener">Написать в Telegram</a><span style="font-family:var(--f-mono);font-size:.85rem">@${esc(p.tg)}</span></div></article>`).join("");
+$("#soclinks").innerHTML=`<a class="btn ghost small" href="${DATA.links.telegram}" target="_blank" rel="noopener">Telegram-канал</a><a class="btn ghost small" href="${DATA.links.vk}" target="_blank" rel="noopener">ВКонтакте</a><a class="btn ghost small" href="${DATA.links.site}" target="_blank" rel="noopener">Страница на fa.ru</a>`;
+
+/* ============ доска и FAQ ============ */
+$("#posts").innerHTML=DATA.posts.map(p=>`<article class="panel post"><header><h3>${esc(p.title)}</h3>${p.example?'<span class="tag ex">Пример</span>':""}</header><p class="muted">${esc(p.text)}</p></article>`).join("");
+$("#faq").innerHTML=DATA.faq.map(f=>`<details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join("");
+
+show(location.hash.slice(1));
+</script>
+</body>
+</html>
