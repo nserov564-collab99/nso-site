@@ -44,6 +44,8 @@ nav button:hover{background:var(--soft);color:var(--ink)}
 nav button[aria-current="page"]{background:var(--accent);color:var(--accent-ink)}
 .themebtn{border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;padding:6px 10px;font:500 .8rem var(--f-body);cursor:pointer}
 
+[hidden]{display:none!important}
+.brand img{height:30px;width:auto;vertical-align:middle;margin-right:8px}
 main{padding-block:32px 64px}
 .view{display:none}
 .view.on{display:block}
@@ -148,7 +150,7 @@ body{margin:0}
 
 <header class="bar">
   <div class="wrap">
-    <div class="brand">НСО<small>Финуниверситет · СПб</small></div>
+    <div class="brand"><img id="logo" alt="" hidden>НСО<small>Финуниверситет · СПб</small></div>
     <nav id="nav" aria-label="Разделы"></nav>
     <button class="themebtn" id="themebtn" type="button" aria-label="Сменить тему">Тема</button>
   </div>
@@ -203,7 +205,24 @@ body{margin:0}
     </div>
 
     <div class="panel">
-      <div class="sec-head"><h2>Как провести своё мероприятие</h2><span class="tag">пошагово</span></div>
+      <div class="sec-head"><h2>Хотите провести своё мероприятие?</h2></div>
+      <p class="muted" style="max-width:60ch">Расскажите идею руководителям НСО. На отдельной вкладке есть шаги от идеи до отчёта и кнопка, которая откроет чат с готовым сообщением.</p>
+      <div class="actions"><button class="btn" type="button" data-go="own">Как провести своё</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- СВОЁ МЕРОПРИЯТИЕ -->
+<section class="view" id="v-own">
+  <div class="stack">
+    <div><div class="sec-head"><h2>Своё мероприятие</h2><span class="tag">пошагово</span></div>
+      <p class="muted" style="max-width:62ch">Лекция, мастер-класс, круглый стол или конференция: любая идея, связанная с наукой, подойдёт. Начните с короткой заявки.</p></div>
+    <div class="panel">
+      <h3>Предложить идею</h3>
+      <p class="muted" style="margin-top:6px;max-width:62ch">В заявке напишите тему, формат, примерную дату, сколько участников ждёте и что нужно от НСО.</p>
+      <div class="actions"><a class="btn" id="proposetg" href="#" target="_blank" rel="noopener">Написать Даниилу в Telegram</a><a class="btn ghost" id="proposeform" href="#" target="_blank" rel="noopener" hidden>Заполнить форму заявки</a></div>
+    </div>
+    <div class="panel">
       <ol class="steps" id="steps"></ol>
       <p class="muted" style="margin-top:12px;font-size:.9rem">Порядок собран по практике студенческих организаций вузов России. Точные правила площадок и согласований уточняйте у руководителей НСО и в отделе по внеучебной работе филиала.</p>
     </div>
@@ -286,6 +305,8 @@ const DATA = {
     site: "https://www.fa.ru/spb/students/studorg/nso/",
     confMail: "conference.spb@fa.ru"
   },
+  logo: "",
+  sheets: { eventsCsv: "", proposeForm: "" },
   people: [
     { key:"danya", name:"Тропников Даниил Дмитриевич", role:"Председатель НСО", tg:"danyat19", help:"Идеи мероприятий, вступление в НСО, общие вопросы клуба." },
     { key:"nikita", name:"Серов Никита Николаевич", role:"Заместитель Председателя НСО", tg:"nikita_workk", help:"Статьи, eLibrary, запись на мероприятия, вопросы по сайту." }
@@ -402,7 +423,7 @@ const pad = n => String(n).padStart(2,"0");
 const ymd = (y,m,d) => `${y}-${pad(m+1)}-${pad(d)}`;
 
 /* ============ навигация ============ */
-const VIEWS=[["home","Главная"],["events","Мероприятия"],["science","Научные статьи"],["contacts","Контакты"],["board","Доска и FAQ"]];
+const VIEWS=[["home","Главная"],["events","Календарь"],["own","Своё мероприятие"],["science","Научные статьи"],["contacts","Контакты"],["board","Доска и FAQ"]];
 const nav=$("#nav");
 VIEWS.forEach(([id,label])=>{ const b=el("button",{type:"button","data-view":id},label); nav.appendChild(b); });
 function show(id){
@@ -441,8 +462,12 @@ $("#tasks").innerHTML = DATA.tasks.map(t=>`<div class="panel"><h3>${esc(t.t)}</h
 
 /* ============ календарь ============ */
 const today=new Date(); let cy=today.getFullYear(), cm=today.getMonth(), sel=null;
-const upcoming = DATA.events.map(e=>e.date).sort()[0];
-if(upcoming){ const [y,m]=upcoming.split("-").map(Number); if(ymd(y,m-1,1)>ymd(cy,cm,1)){ cy=y; cm=m-1; } }
+function startMonth(){
+  const t=ymd(today.getFullYear(),today.getMonth(),today.getDate());
+  const up=DATA.events.map(e=>e.date).filter(d=>d>=t).sort()[0];
+  if(up){ const [y,m]=up.split("-").map(Number); cy=y; cm=m-1; }
+}
+startMonth();
 $("#dow").innerHTML=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(d=>`<span>${d}</span>`).join("");
 function renderCal(){
   $("#mlabel").textContent=`${MONTHS[cm]} ${cy}`;
@@ -475,6 +500,38 @@ $("#prev").addEventListener("click",()=>{ cm--; if(cm<0){cm=11;cy--;} renderCal(
 $("#next").addEventListener("click",()=>{ cm++; if(cm>11){cm=0;cy++;} renderCal(); });
 $("#showall").addEventListener("click",()=>{ sel=null; renderCal(); renderEvents(); });
 renderCal(); renderEvents();
+function parseCSV(t){
+  const rows=[]; let row=[], f="", q=false;
+  for(let i=0;i<t.length;i++){ const c=t[i];
+    if(q){ if(c==='"'){ if(t[i+1]==='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if(c==='"') q=true;
+    else if(c===","){ row.push(f); f=""; }
+    else if(c==="\n"){ row.push(f); rows.push(row); row=[]; f=""; }
+    else if(c!=="\r") f+=c;
+  }
+  if(f!==""||row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+async function loadSheetEvents(){
+  const url=DATA.sheets.eventsCsv; if(!url) return;
+  try{
+    const r=await fetch(url,{cache:"no-store"}); if(!r.ok) throw new Error("http "+r.status);
+    const rows=parseCSV(await r.text()); if(!rows.length) throw new Error("empty");
+    const h=rows[0].map(x=>x.trim()); const ix=n=>h.indexOf(n);
+    const need=["Опубликовать","Дата","Название"]; if(need.some(n=>ix(n)<0)) throw new Error("columns");
+    const out=[];
+    rows.slice(1).forEach((c,i)=>{
+      const g=n=>(ix(n)>=0&&c[ix(n)]!==undefined)?c[ix(n)].trim():"";
+      const pub=g("Опубликовать").toUpperCase();
+      if(!(pub==="TRUE"||pub==="ДА")) return;
+      const d=g("Дата"); if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||!g("Название")) return;
+      const org=g("Организатор").toLowerCase();
+      out.push({id:"s"+i,date:d,time:g("Время"),title:g("Название"),place:g("Место"),desc:g("Описание"),org:person(org)?org:"danya",spots:parseInt(g("Мест"),10)||0});
+    });
+    DATA.events=out; sel=null; startMonth(); renderCal(); renderEvents();
+  }catch(e){ /* остаются запасные данные из файла */ }
+}
+loadSheetEvents();
 $("#steps").innerHTML=DATA.eventSteps.map(s=>`<li><div><b>${esc(s[0])}</b><span class="muted">${esc(s[1])}</span></div></li>`).join("");
 
 /* ============ наука ============ */
@@ -510,6 +567,11 @@ $("#soclinks").innerHTML=`<a class="btn ghost small" href="${DATA.links.telegram
 /* ============ доска и FAQ ============ */
 $("#posts").innerHTML=DATA.posts.map(p=>`<article class="panel post"><header><h3>${esc(p.title)}</h3>${p.example?'<span class="tag ex">Пример</span>':""}</header><p class="muted">${esc(p.text)}</p></article>`).join("");
 $("#faq").innerHTML=DATA.faq.map(f=>`<details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join("");
+
+const askMsg="Здравствуйте! Хочу предложить мероприятие для НСО.\nТема:\nФормат:\nПримерная дата:\nСколько участников ждёте:\nЧто нужно от НСО:";
+$("#proposetg").href="https://t.me/"+person("danya").tg+"?text="+encodeURIComponent(askMsg);
+if(DATA.sheets.proposeForm){ const a=$("#proposeform"); a.href=DATA.sheets.proposeForm; a.hidden=false; }
+if(DATA.logo){ const l=$("#logo"); l.src=DATA.logo; l.hidden=false; }
 
 show(location.hash.slice(1));
 </script>
